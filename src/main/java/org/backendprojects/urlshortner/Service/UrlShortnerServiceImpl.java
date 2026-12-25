@@ -49,8 +49,13 @@ public class UrlShortnerServiceImpl implements UrlShortnerService{
     @Cacheable(value = "LongUrl", key = "#url")
     public String redirectToOriginal(String url) {
         UrlEntity entity = repository.getUrlEntityByShortUrl(url);
+
+        if (entity == null) {
+            throw new IllegalArgumentException("Short URL not found");
+        }
         return entity.getLongUrl();
     }
+
 
 
     private String genShortUrl() {

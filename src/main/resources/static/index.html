@@ -1,0 +1,615 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIUrlShortner</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0b0b0d;
+            --card: #141416;
+            --input: #0e0e10;
+            --border: #29292e;
+            --red: #ed343d;
+            --red-hover: #ff4b54;
+            --text: #f5f5f5;
+            --muted: #92929b;
+        }
+
+        body {
+            background:
+                    radial-gradient(circle at 50% 0%, #301012 0%, transparent 38%),
+                    var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: min(1100px, 92%);
+            margin: auto;
+        }
+
+        /* Navbar */
+
+        nav {
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #222;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            background: var(--red);
+            width: 38px;
+            height: 38px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+        }
+
+        .status {
+            border: 1px solid var(--border);
+            padding: 8px 15px;
+            border-radius: 30px;
+            color: #bbb;
+            font-size: 12px;
+        }
+
+        .status span {
+            color: #55d6a0;
+            margin-right: 6px;
+        }
+
+        /* Hero */
+
+        .hero {
+            text-align: center;
+            margin: 65px auto 35px;
+        }
+
+        .tag {
+            color: #ff626a;
+            font-size: 11px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            margin-bottom: 17px;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(40px, 5vw, 57px);
+            line-height: 1.1;
+            letter-spacing: -2px;
+        }
+
+        h1 span {
+            color: var(--red);
+        }
+
+        .hero p {
+            color: var(--muted);
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        /* Main Card */
+
+        .shortener-card {
+            width: min(850px, 100%);
+            margin: auto;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 27px 32px;
+            box-shadow: 0 20px 70px rgba(0,0,0,.3);
+        }
+
+        .card-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 23px;
+        }
+
+        .card-heading h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+        }
+
+        .card-heading span {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ddd;
+        }
+
+        .field {
+            margin-bottom: 17px;
+        }
+
+        input {
+            width: 100%;
+            height: 48px;
+            background: var(--input);
+            border: 1px solid #34343a;
+            border-radius: 13px;
+            padding: 0 16px;
+            color: white;
+            font-size: 13px;
+            outline: none;
+            transition: .2s;
+        }
+
+        input:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(237,52,61,.12);
+        }
+
+        input::placeholder {
+            color: #686870;
+        }
+
+        .optional {
+            color: #777;
+            font-weight: 400;
+        }
+
+        .fields-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .hint {
+            font-size: 10px;
+            color: #777;
+            margin-top: 6px;
+        }
+
+        /* Button */
+
+        .submit-btn {
+            width: 100%;
+            height: 49px;
+            background: var(--red);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 3px;
+            transition: .2s;
+        }
+
+        .submit-btn:hover {
+            background: var(--red-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 7px 22px rgba(237,52,61,.2);
+        }
+
+        .submit-btn:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        /* Result */
+
+        .result {
+            display: none;
+            margin-top: 18px;
+            padding: 16px;
+            border: 1px solid #285d48;
+            background: #10251c;
+            border-radius: 15px;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-label {
+            color: #64dba7;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .result-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .result-url {
+            flex: 1;
+            color: white;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+            text-decoration: none;
+        }
+
+        .copy-btn {
+            background: #1b4433;
+            border: 1px solid #38634e;
+            color: #b9f2d7;
+            padding: 9px 17px;
+            border-radius: 11px;
+            cursor: pointer;
+        }
+
+        .error {
+            display: none;
+            color: #ff777d;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        /* Features */
+
+        .features {
+            width: min(850px, 100%);
+            margin: 22px auto 65px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .feature {
+            background: #121214;
+            border: 1px solid #27272b;
+            border-radius: 19px;
+            padding: 19px;
+            transition: .2s;
+        }
+
+        .feature:hover {
+            border-color: #713035;
+            transform: translateY(-3px);
+        }
+
+        .feature-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 12px;
+            background: #301517;
+            display: grid;
+            place-items: center;
+            color: #ff626a;
+            margin-bottom: 12px;
+            font-size: 17px;
+        }
+
+        .feature h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .feature p {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        footer {
+            border-top: 1px solid #222;
+            padding: 22px 0;
+            color: #777;
+            font-size: 11px;
+        }
+
+        footer .container {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        @media(max-width: 650px) {
+            .hero {
+                margin-top: 48px;
+            }
+
+            .shortener-card {
+                padding: 22px 18px;
+                border-radius: 20px;
+            }
+
+            .fields-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .result-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .copy-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="container">
+    <div class="logo">
+        <div class="logo-icon">↗</div>
+        AIUrlShortner
+    </div>
+
+    <div class="status">
+        <span>●</span> Service ready
+    </div>
+</nav>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="tag">SIMPLE LINKS. BIGGER REACH.</div>
+
+        <h1>
+            Make every link<br>
+            <span>count.</span>
+        </h1>
+
+        <p>
+            Transform long URLs into clean, shareable links in seconds.
+        </p>
+    </section>
+
+    <section class="shortener-card">
+
+        <div class="card-heading">
+            <h2>Shorten your URL</h2>
+            <span>CREATE A LINK</span>
+        </div>
+
+        <form id="shorten-form">
+
+            <div class="field">
+                <label for="long-url">Destination URL</label>
+                <input
+                        type="url"
+                        id="long-url"
+                        placeholder="https://example.com/your-long-url"
+                        maxlength="2048"
+                        required
+                >
+            </div>
+
+            <div class="fields-row">
+
+                <div class="field">
+                    <label for="alias">
+                        Custom alias <span class="optional">(optional)</span>
+                    </label>
+
+                    <input
+                            type="text"
+                            id="alias"
+                            placeholder="my-custom-link"
+                            maxlength="80"
+                            pattern="[A-Za-z0-9_-]+"
+                            title="Use letters, numbers, hyphens or underscores"
+                    >
+
+                    <div class="hint">Create your own memorable link.</div>
+                </div>
+
+                <div class="field">
+                    <label for="expiry">
+                        Expiration <span class="optional">(optional)</span>
+                    </label>
+
+                    <input type="datetime-local" id="expiry">
+
+                    <div class="hint">Set an expiration date and time.</div>
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-btn" id="submit-btn">
+                Create short link &nbsp; →
+            </button>
+
+        </form>
+
+        <div class="error" id="error"></div>
+
+        <div class="result" id="result">
+            <div class="result-label">✓ YOUR SHORT LINK IS READY</div>
+
+            <div class="result-row">
+                <a id="short-url" class="result-url" target="_blank"
+                   rel="noopener noreferrer"></a>
+
+                <button type="button" class="copy-btn" id="copy-btn">
+                    Copy link
+                </button>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="features">
+
+        <div class="feature">
+            <div class="feature-icon">↗</div>
+            <h3>Short & Simple</h3>
+            <p>Convert lengthy URLs into compact, shareable links.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">✦</div>
+            <h3>Custom Aliases</h3>
+            <p>Personalize your short links with memorable names.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">◷</div>
+            <h3>Link Expiration</h3>
+            <p>Set an expiry date for temporary links.</p>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <div class="container">
+        <span>© <span id="year"></span> AIUrlShortner</span>
+        <span>Built for links that move.</span>
+    </div>
+</footer>
+
+<script>
+    const form = document.getElementById("shorten-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const errorBox = document.getElementById("error");
+    const resultBox = document.getElementById("result");
+    const shortUrlElement = document.getElementById("short-url");
+    const copyBtn = document.getElementById("copy-btn");
+
+    let generatedUrl = "";
+
+    document.getElementById("year").textContent =
+        new Date().getFullYear();
+
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        errorBox.classList.remove("show");
+        resultBox.classList.remove("show");
+
+        const longUrl =
+            document.getElementById("long-url").value.trim();
+
+        const alias =
+            document.getElementById("alias").value.trim();
+
+        const expiry =
+            document.getElementById("expiry").value;
+
+        const payload = {
+            LongUrl: longUrl,
+            alias: alias || null,
+            terminationTime: expiry
+                ? expiry + ":00"
+                : null
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Creating your link...";
+
+        try {
+
+            const response = await fetch("/short", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "text/plain"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const responseText = (await response.text()).trim();
+
+            if (!response.ok) {
+                throw new Error(
+                    responseText || "Unable to create short URL."
+                );
+            }
+
+            if (!responseText) {
+                throw new Error("Server returned an empty response.");
+            }
+
+            generatedUrl = responseText;
+
+            shortUrlElement.href = generatedUrl;
+            shortUrlElement.textContent = generatedUrl;
+
+            copyBtn.textContent = "Copy link";
+            resultBox.classList.add("show");
+
+        } catch (error) {
+
+            errorBox.textContent =
+                error.message || "Something went wrong.";
+
+            errorBox.classList.add("show");
+
+        } finally {
+
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Create short link →";
+
+        }
+
+    });
+
+    copyBtn.addEventListener("click", async function() {
+
+        if (!generatedUrl) return;
+
+        try {
+
+            await navigator.clipboard.writeText(generatedUrl);
+            copyBtn.textContent = "Copied!";
+
+        } catch {
+
+            copyBtn.textContent = "Copy failed";
+
+        }
+
+        setTimeout(() => {
+            copyBtn.textContent = "Copy link";
+        }, 1800);
+
+    });
+</script>
+
+</body>
+</html>
