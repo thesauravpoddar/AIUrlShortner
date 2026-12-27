@@ -28,7 +28,11 @@ public class Controller {
     @GetMapping("/{url:[a-zA-Z0-9]+}")
     public ResponseEntity<Void> redirect(@PathVariable String url) {
 
+        System.out.println("GET endpoint invoked: " + url);
+
         String longUrl = service.redirectToOriginal(url);
+
+        System.out.println("Redirecting to: " + longUrl);
 
         return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create(longUrl))
