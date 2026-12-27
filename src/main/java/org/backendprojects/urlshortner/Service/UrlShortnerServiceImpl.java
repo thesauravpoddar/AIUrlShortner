@@ -47,7 +47,7 @@ public class UrlShortnerServiceImpl implements UrlShortnerService{
     }
 
     @Override
-    @Cacheable(value = "LongUrl", key = "#url")
+//    @Cacheable(value = "LongUrl", key = "#url")
     public String redirectToOriginal(String url) {
 
         System.out.println("Short URL received: " + url);
