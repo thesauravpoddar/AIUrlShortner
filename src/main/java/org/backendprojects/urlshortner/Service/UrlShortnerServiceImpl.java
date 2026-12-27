@@ -42,7 +42,7 @@ public class UrlShortnerServiceImpl implements UrlShortnerService{
         }
         repository.save(url);
 
-        return String.join("/","https://aiurlshortner.onrender.com/", shortenUrl);
+        return String.join("/","https://aiurlshortner.onrender.com", shortenUrl);
     }
 
     @Override
